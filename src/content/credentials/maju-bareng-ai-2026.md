@@ -2,6 +2,7 @@
 id: "cred-maju-bareng-ai-2026"
 title: "Maju Bareng AI: AI Productivity and AI API Integration for Developers"
 slug: "maju-bareng-ai-api-integration-2026"
+institution_logo: "/logos/avpn.png"
 credential_type: "certification"
 issuing_body: "Hacktiv8 Indonesia (Maju Bareng AI with AVPN, Google.org & ADB)"
 conferred_date: "22 Nov 2026"
