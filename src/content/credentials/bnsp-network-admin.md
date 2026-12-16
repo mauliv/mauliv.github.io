@@ -89,7 +89,7 @@ This standardized networking baseline directly underpinned several major enginee
 
 1. **Campus Network Support & Internship (UNY IT & Network Center / UPT Telematika):** Terminating optical fiber lines, configuring Cisco Catalyst 3850 series switches, and resolving VLAN and subnet routing conflicts across university facilities.
 2. **Infrastructure Support (Engineering Student Research Organization / RESTek):** Administering internal development and local technical infrastructure supporting UKM Rekayasa Teknologi (RESTek) UNY across five student engineering research divisions.
-3. **High-Concurrency Campus E-Voting Platform (Pemilwa):** Designing the network topology, on-premise server reverse proxy routing, and isolated database subnets that handled 39,725 student voters with zero downtime.
+3. **High-Concurrency Campus E-Voting Platform (Pemilwa):** Designing the network topology, on-premise server reverse proxy routing, and isolated database subnets that handled up to 43,169 eligible student voters (2020–2026) with zero downtime.
 
 ---
 

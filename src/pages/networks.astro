@@ -237,16 +237,16 @@ const networkProjects: NetworkProject[] = [
     project_logo: '/logos/uny.svg',
     institution_logo: '/logos/uny.svg',
     summary:
-      'Continuous hands-on campus web systems and operations: engineered and maintained the high-concurrency campus election engine (pemilwa.uny.ac.id) on university servers, ensuring zero downtime via database row-locking across thousands of simultaneous student voters; and supported faculty with digital courseware and quiz configurations on institutional Moodle platforms.',
+      'Continuous hands-on campus web systems and operations: engineered and maintained the high-concurrency campus election engine (pemilwa.uny.ac.id, upgraded to PHP 8.4 + Debian 13 + Nginx 1.26 in 2026 for 43,169 eligible voters across 11 faculties) on university servers, ensuring zero downtime via database row-locking; and supported faculty with digital courseware and quiz configurations on institutional Moodle platforms.',
     tech_stack: [
-      'Native PHP & PostgreSQL',
+      'Native PHP 8.4 & PostgreSQL',
       'Moodle LMS Courseware',
       'Database Row-Locking',
       'CAS Single Sign-On',
       'Nginx & Linux Server',
     ],
     metrics: [
-      { label: 'Zero-Downtime Record', value: '5 consecutive university election cycles with 0 downtime under load' },
+      { label: 'Zero-Downtime Record', value: '6 consecutive university election cycles (2020–2026) with 0 downtime under load' },
       { label: 'Authentication Security', value: 'Integrated with central UNY CAS Single Sign-On (SSO) for tamper-evident voting' },
       { label: 'EdTech Support', value: 'Faculty digital courseware and quiz configuration on Moodle platforms' },
     ],

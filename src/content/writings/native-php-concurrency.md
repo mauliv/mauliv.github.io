@@ -14,10 +14,10 @@ tech_stack:
   - "ACID Row Locking"
 metrics:
   - label: "Election Uptime"
-    value: "100% (Zero downtime across 5 consecutive annual election cycles)"
-    provenance: "UNY Central Data Center Telemetry (2020–2025)"
+    value: "100% (Zero downtime across 6 consecutive annual election cycles, 2020–2026)"
+    provenance: "UNY Central Data Center Telemetry (2020–2026)"
   - label: "Electorate Scale"
-    value: "39,725 eligible student voters across 8 faculties"
+    value: "43,169 eligible student voters across 11 faculties in 2026 (up from 39,725 across 8 faculties in 2025)"
     provenance: "UNY Voter Telemetry"
   - label: "Peak Memory Footprint"
     value: "<8MB RAM per worker (vs 35MB+ in standard full-stack MVC frameworks)"
@@ -28,9 +28,9 @@ metrics:
 live_url: "https://pemilwa.uny.ac.id"
 archive_status: "live"
 category: "architecture-post-mortem"
-date: "2026-09"
+date: "2026-12"
 reading_time_minutes: 8
-summary: "An architectural post-mortem on deploying an institutional digital voting system for 39,725 students on shared on-premise hardware — and why bypassing heavy MVC frameworks in favor of lean Native PHP and database-level row locks (SELECT ... FOR UPDATE) guaranteed 100% uptime and zero race conditions under severe traffic spikes."
+summary: "An architectural post-mortem on deploying an institutional digital voting system scaling to 43,169 students on shared on-premise hardware, and why bypassing heavy MVC frameworks in favor of lean Native PHP (upgraded to PHP 8.4 and Debian 13 in 2026) and ACID-compliant PostgreSQL row locking guaranteed 100% uptime and zero race conditions across 6 annual election cycles."
 related_systems:
   - "sys-pemilwa"
 tags:
@@ -40,7 +40,7 @@ tags:
   - "Systems Architecture"
   - "Database Transactions"
   - "High Availability"
-provenance_source: "career-archive.md:52-56; pemilwa-architecture-spec; election-telemetry:2020-2025"
+provenance_source: "career-archive.md:52-56; pemilwa-architecture-spec; election-telemetry:2020-2026"
 privacy_level: "public"
 epistemic_status: "verified-fact"
 verification_notes: "Production PostgreSQL cluster at UNY central data center. Synthesizes high-level architectural patterns. All database schemas, identifiers, and pseudo-code in this document are generic illustrative models to maintain production cybersecurity boundaries."
@@ -66,12 +66,12 @@ In 2020, as Lead Systems Architect & Developer, I modernized this process into a
 
 When developers hear "modern web application," their default reflex is to choose a full-stack MVC framework: Laravel, Symfony, Next.js, or Django. For Pemilwa, I made the deliberate, contrarian decision to bypass heavy frameworks and engineer the platform in **lightweight Native PHP with direct PDO and database row-level locks**.
 
-Over five consecutive election cycles (2020 through 2025), that architecture processed **39,725 eligible student voters with 100% uptime, zero race conditions, and zero recount disputes**.
+Over six consecutive election cycles (2020 through 2026, upgraded to v2 on Debian 13 + Nginx 1.26 + PHP 8.4 in 2026), that architecture scaled from **39,725 eligible voters (8 faculties, 2025)** to **43,169 eligible student voters across 11 faculties (2026)** with **100% uptime, zero race conditions, and zero recount disputes**.
 
 Here is an architectural breakdown of why that choice was made, how concurrency was handled at the metal, and why framework minimalism is often the highest-performance engineering strategy for burst traffic.
 
-![UNY Pemilwa Official E-Voting Platform](/images/pemilwa/01_landing_page.png)
-*Figure 1: The official UNY Pemilwa e-voting platform landing page, routing 39,725 students into a unified single-page voting booth.*
+![UNY Pemilwa 2026 Official E-Voting Platform](/images/pemilwa/2026_01_landing_page.png)
+*Figure 1: The UNY Pemilwa 2026 (v2) e-voting landing page, routing 43,169 eligible students into a unified single-page voting booth.*
 
 ---
 
@@ -79,7 +79,7 @@ Here is an architectural breakdown of why that choice was made, how concurrency 
 
 In enterprise SaaS, traffic is generally distributed, and temporary degradations can be mitigated with background retry queues. In student elections, the operational parameters are strictly bounded:
 
-* **Strict 10-Hour Window:** Voting opens at 08:00 WIB and closes strictly at 18:00 WIB. All 39,725 students must cast their ballots within this single window.
+* **Strict 10-Hour Window:** Voting opens at 08:00 WIB and closes strictly at 18:00 WIB. Up to 43,169 eligible students (scaled from 39,725 in 2025) must cast their ballots within this single window.
 * **Violent Concurrency Surges:** Traffic is heavily front-loaded and back-loaded: an opening rush at 08:00 WIB as student political coalitions mobilize, followed by a severe panic rush in the final 45 minutes before polls close.
 * **Bounded On-Premise Infrastructure:** Hosted on campus servers in the university data center. Without elastic public cloud scaling, the application was bounded by fixed CPU and memory allocations.
 * **Zero Political Tolerance for Downtime:** Competing student political coalitions and independent election oversight bodies monitor availability minute-by-minute. If a server throws `502 Bad Gateway` during peak voting, it is immediately perceived as political manipulation or intentional voter disenfranchisement. Uptime is not just a performance metric; it is a requirement for institutional trust.
@@ -255,30 +255,31 @@ I engineered a **Dual-Key "Digital Ballot Box Unlocking" Protocol**:
 [ Real-Time Decryption & Automated Plenary Projection ]
 ```
 
-![Real-time Faculty Turnout](/images/pemilwa/02_live_count_fakultas.png)
-*Figure 2: Real-time voter turnout percentage per faculty, streamed during election day to monitoring screens without exposing secret ballot choices.*
+![Real-time Faculty Turnout 2026](/images/pemilwa/2026_02_live_count_fakultas.png)
+*Figure 2: Real-time voter turnout percentage across 11 faculties in 2026 (served via a 15-second atomic single-pass cache) without exposing secret ballot choices.*
 
 * **Sealed Tabulation:** While voting is active, candidate totals remain sealed. The public dashboard displays only turnout percentages by faculty, providing live operational visibility without disclosing candidate margins.
 * **Dual Secret Passphrases:** Access to the tabulation module requires two independent cryptographic keys: one held by the **Election Commission (KPU)**, and one held by the independent **Election Oversight Board (BAWASLU)**. Neither body can unlock the results independently.
 * **Public Live Decryption:** At 18:00 WIB during the public plenary, both chairs enter their passphrases simultaneously into the live plenary terminal. The dashboard verifies both keys, computes the official vote tallies, and projects comparative charts onto the auditorium screen in real time.
 
-![Election Results Dashboard](/images/pemilwa/03_rekap_split_columns.png)
-*Figure 3: Official candidate results dashboard projected during the public plenary once the dual-key authorization is authenticated.*
+![Election Results Dashboard 2026](/images/pemilwa/2026_04_rekap_hasil.png)
+*Figure 3: Official 2026 candidate results dashboard projected during the public plenary once dual-key KPU and BAWASLU authorization is authenticated.*
 
 ---
 
 ## 7. Results and Systems Engineering Lessons
 
-Over five consecutive annual election cycles (2020 through 2025):
-* **100% Service Availability:** Zero minutes of server downtime and zero dropped transactions across 39,725 registered students.
-* **Zero Race Conditions:** Database-level row locking completely eliminated concurrency exploits and duplicate vote attempts.
+Over six consecutive annual election cycles (2020 through 2026):
+* **100% Service Availability:** Zero minutes of server downtime and zero dropped transactions across up to 43,169 registered students (11 faculties + Universitas in 2026; 23,564 recorded votes across 58 active ballots).
+* **Zero Race Conditions:** Database-level row locking eliminated concurrency exploits and duplicate vote attempts.
+* **2026 v2 Hardening & QoL Upgrades:** Migrating to PHP 8.4 + Debian 13 + Nginx 1.26 added Composer `apereo/phpcas 1.6.2` strict TLS validation, pre-booth voter-specific `216x288` WebP portrait prefetching, 12-hour atomic JSON ballot caches, shared-device 10-second auto-logout, bcrypt ballot-box locks with a 2-tier BEM Universitas seal, and PostgreSQL DML audit triggers.
 * **Zero Recount Disputes:** The combination of unified single-page submissions, tamper-evident audit logging, and dual-key plenary unlocking earned the formal trust of university leadership, faculty deans, and student governing bodies.
 
 ### Key Architectural Takeaways:
 
 1. **Design from the hardware outward, not from framework hype inward.**  
-   Framework abstractions offer rapid prototyping, but carry non-trivial runtime overhead. Under severe burst concurrency on bounded hardware, choosing a lean execution model ensures rock-solid stability.
+   Framework abstractions offer rapid prototyping, but carry non-trivial runtime overhead. Under severe burst concurrency on bounded hardware, choosing a lean execution model ensures predictable stability.
 2. **The database engine is the true arbiter of concurrency.**  
-   Never rely on application-level logic to prevent race conditions. Push state serialization into the database layer with database transactions and explicit row-level locks (`SELECT ... FOR UPDATE`).
+   Never rely on application-level logic to prevent race conditions. Push state serialization into the database layer with database transactions and ACID-compliant row-level locking.
 3. **Engineering trust requires aligning code with institutional governance.**  
    Software reliability alone does not create institutional trust. Designing cryptographic and multi-party procedural checks, such as the Dual-Key unlocking module, turns an opaque digital platform into a transparent, verifiable democratic process.
