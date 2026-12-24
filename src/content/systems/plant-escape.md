@@ -94,7 +94,7 @@ evidence:
     status: "available"
   - type: "internal-pdf"
     label: "Belmawa PKM Grant Award Certificate (No. 6891/E2/DT.01.00/2022)"
-    url: "/docs/edtech/pimnas-35-belmawa-grant-decree.pdf"
+    url: "/docs/edtech/sertifikat-peraih-pendanaan-pkm-plant-escape.pdf"
     is_internal: true
     status: "available"
   - type: "internal-pdf"
